@@ -1,1195 +1,133 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <link rel="manifest" href="manifest.json">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#3b2f2f">
-    <title>جلال العربي</title>
-
-    <!-- تحميل Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- خطوط عربية للواجهة والبطاقة الكلاسيكية -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                    },
-                    colors: {
-                        canvasbg: '#f5f3ef',
-                        ivory: '#fbf9f4',
-                        sand: '#ebe4d6',
-                        gold: '#b89242',
-                        golddark: '#8f6d29',
-                        espresso: '#3b2f2f',
-                        ink: '#241c1c',
-                    }
-                }
-            }
-        };
-    </script>
-
-    <style>
-        /* إعادة ضبط شاملة لضمان عدم خروج أي عنصر أو حدوث تداخل */
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            min-height: 100vh;
-            overflow-x: hidden;
-            background-color: #f5f3ef;
-            color: #3b2f2f;
-            font-family: 'Cairo', sans-serif;
-        }
-
-        /* إطار معاينة أفقي بنسبة 16:9 مرن ومضبوط */
-        .card-stage {
-            width: 100%;
-            max-width: 100%;
-            aspect-ratio: 16 / 9;
-            height: auto;
-            border-radius: 1rem;
-            overflow: hidden;
-            background-color: #e6dfd1;
-            border: 1px solid rgba(184, 146, 66, 0.4);
-            box-shadow: 0 16px 36px -14px rgba(59, 47, 47, 0.25);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #cardCanvas {
-            width: 100%;
-            height: 100%;
-            max-width: 100%;
-            display: block;
-        }
-
-        /* حالة التبويبات والألواح */
-        .tab-trigger {
-            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .tab-trigger[aria-selected="true"] {
-            background-color: #3b2f2f;
-            color: #fbf9f4;
-            box-shadow: 0 4px 12px -3px rgba(59, 47, 47, 0.35);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.is-active {
-            display: block;
-            animation: panelFade 0.2s ease;
-        }
-
-        @keyframes panelFade {
-            from {
-                opacity: 0;
-                transform: translateY(4px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes spinAnim {
-            to { transform: rotate(360deg); }
-        }
-
-        .spin-loader {
-            animation: spinAnim 0.85s linear infinite;
-        }
-
-        input[type="range"] {
-            accent-color: #b89242;
-        }
-    </style>
-</head>
-<body class="flex flex-col min-h-screen">
-
-    <!-- الشريط العلوي -->
-    <header class="w-full bg-white/95 backdrop-blur border-b border-sand sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-espresso text-gold flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07l-.7.7M6.34 17.66l-.7.7m12.73 0l-.7-.7M6.34 6.34l-.7-.7M12 8a4 4 0 100 8 4 4 0 000-8z" />
-                    </svg>
-                </div>
-                <h1 class="text-base sm:text-lg font-extrabold text-espresso truncate">
-                    جلال العربي
-                </h1>
-            </div>
-
-            <button
-                id="openAiModalBtn"
-                type="button"
-                class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ivory hover:bg-sand text-espresso text-xs sm:text-sm font-bold border border-gold/45 transition shrink-0 cursor-pointer"
-            >
-                <svg class="w-4 h-4 text-golddark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>إعدادات AI</span>
-                <span id="aiKeyIndicator" class="w-2.5 h-2.5 rounded-full bg-stone-400" title="حالة مفتاح API"></span>
-            </button>
-        </div>
-    </header>
-
-    <!-- المحتوى الرئيسي: شبكة متوازنة على الشاشات الكبيرة، عمودية منظمة على الهواتف -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-            <!-- منطقة المعاينة وأزرار التحميل والمشاركة (يسار في Desktop، أعلى في Mobile) -->
-            <section class="w-full lg:col-span-7 order-1 lg:order-2 space-y-4">
-                <div class="card-stage">
-                    <canvas id="cardCanvas" width="1280" height="720"></canvas>
-                </div>
-
-                <!-- أزرار التحميل والمشاركة متباعدة بوضوح -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-                    <button
-                        id="downloadCardBtn"
-                        type="button"
-                        class="w-full flex items-center justify-center gap-2.5 bg-espresso hover:bg-ink text-ivory py-3.5 px-5 rounded-xl font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                        <span>تحميل البطاقة (PNG)</span>
-                    </button>
-
-                    <button
-                        id="shareCardBtn"
-                        type="button"
-                        class="w-full flex items-center justify-center gap-2.5 bg-emerald-800 hover:bg-emerald-900 text-ivory py-3.5 px-5 rounded-xl font-bold text-sm shadow-md transition active:scale-[0.99] cursor-pointer"
-                    >
-                        <svg class="w-5 h-5 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                        </svg>
-                        <span>مشاركة مباشرة</span>
-                    </button>
-                </div>
-
-                <p class="text-center text-xs text-espresso/65">
-                    مقاس أفقـي 1280×720 (16:9) مناسب تماماً للإرسال عبر واتساب ومسنجر
-                </p>
-            </section>
-
-            <!-- لوحة التحكم بأربعة تبويبات مستقلة (يمين في Desktop، أسفل في Mobile) -->
-            <section class="w-full lg:col-span-5 order-2 lg:order-1 bg-white rounded-2xl border border-sand shadow-sm overflow-hidden">
-                <!-- أزرار التبويبات الأربعة -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-ivory border-b border-sand" role="tablist" aria-label="أقسام التحكم">
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="true"
-                        aria-controls="panel-text"
-                        data-target="panel-text"
-                        class="tab-trigger py-2.5 px-2 rounded-xl text-xs font-bold text-center cursor-pointer"
-                    >
-                        النص والذكاء
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="false"
-                        aria-controls="panel-themes"
-                        data-target="panel-themes"
-                        class="tab-trigger py-2.5 px-2 rounded-xl text-xs font-bold text-espresso/80 hover:bg-sand/70 text-center cursor-pointer"
-                    >
-                        القوالب
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="false"
-                        aria-controls="panel-identity"
-                        data-target="panel-identity"
-                        class="tab-trigger py-2.5 px-2 rounded-xl text-xs font-bold text-espresso/80 hover:bg-sand/70 text-center cursor-pointer"
-                    >
-                        الخط والهوية
-                    </button>
-                    <button
-                        type="button"
-                        role="tab"
-                        aria-selected="false"
-                        aria-controls="panel-background"
-                        data-target="panel-background"
-                        class="tab-trigger py-2.5 px-2 rounded-xl text-xs font-bold text-espresso/80 hover:bg-sand/70 text-center cursor-pointer"
-                    >
-                        الخلفية
-                    </button>
-                </div>
-
-                <!-- حاوية محتوى التبويبات -->
-                <div class="p-5">
-
-                    <!-- 1. تبويب النص والذكاء -->
-                    <div id="panel-text" role="tabpanel" class="tab-content is-active space-y-4">
-                        <div>
-                            <label for="cardHeadingInput" class="block text-xs font-bold text-espresso mb-1.5">
-                                العنوان الصباحي
-                            </label>
-                            <input
-                                id="cardHeadingInput"
-                                type="text"
-                                value="صباح الخير"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-sm font-semibold text-espresso"
-                            >
-                        </div>
-
-                        <div>
-                            <label for="cardMessageInput" class="block text-xs font-bold text-espresso mb-1.5">
-                                نص الدعاء أو الخاطرة الصباحية
-                            </label>
-                            <textarea
-                                id="cardMessageInput"
-                                rows="4"
-                                class="w-full px-3.5 py-3 rounded-xl border border-sand bg-ivory/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-sm leading-relaxed text-espresso resize-y"
-                                placeholder="اكتب كلاماً جميلاً أو دعاءً صباحياً..."
-                            ></textarea>
-                        </div>
-
-                        <div class="p-4 rounded-xl bg-ivory border border-gold/30 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-espresso">توليد العبارات الصباحية</span>
-                                <span id="aiModeBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sand text-espresso/85">
-                                    مكتبة مدمجة
-                                </span>
-                            </div>
-
-                            <div>
-                                <label for="categorySelect" class="block text-[11px] font-semibold text-espresso/75 mb-1">
-                                    نوع النص
-                                </label>
-                                <select
-                                    id="categorySelect"
-                                    class="w-full px-3 py-2.5 rounded-xl border border-sand bg-white text-xs sm:text-sm font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-gold/50"
-                                >
-                                    <option value="دعاء صباحي">دعاء صباحي</option>
-                                    <option value="خاطرة متفائلة">خاطرة متفائلة</option>
-                                    <option value="حكمة">حكمة</option>
-                                    <option value="كلمات محبة">كلمات محبة</option>
-                                    <option value="شعر">شعر</option>
-                                </select>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                <button
-                                    id="generateAiBtn"
-                                    type="button"
-                                    class="w-full flex items-center justify-center gap-2 bg-espresso hover:bg-ink text-ivory py-2.5 px-3 rounded-xl text-xs font-bold transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-                                >
-                                    <svg id="aiBtnSpinner" class="w-4 h-4 hidden spin-loader" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                                    </svg>
-                                    <span id="generateAiLabel">توليد بالذكاء الاصطناعي</span>
-                                </button>
-
-                                <button
-                                    id="randomPhraseBtn"
-                                    type="button"
-                                    class="w-full flex items-center justify-center gap-2 bg-gold hover:bg-golddark text-white py-2.5 px-3 rounded-xl text-xs font-bold transition active:scale-[0.99] cursor-pointer"
-                                >
-                                    <span>عبارة عشوائية</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. تبويب القوالب -->
-                    <div id="panel-themes" role="tabpanel" class="tab-content space-y-3.5">
-                        <p class="text-xs font-semibold text-espresso/75">
-                            اختر قالباً كلاسيكياً بإطار مزدوج وزخارف زوايا ناعمة:
-                        </p>
-                        <div id="themesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- تُبنى القوالب الخمسة عبر JavaScript -->
-                        </div>
-                    </div>
-
-                    <!-- 3. تبويب الخط والهوية -->
-                    <div id="panel-identity" role="tabpanel" class="tab-content space-y-4">
-                        <div>
-                            <label for="fontFamilySelect" class="block text-xs font-bold text-espresso mb-1.5">
-                                الخط العربي
-                            </label>
-                            <select
-                                id="fontFamilySelect"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-sm font-semibold text-espresso"
-                            >
-                                <option value="'Amiri', serif">الأميري (كلاسيكي أصيل)</option>
-                                <option value="'Noto Naskh Arabic', serif">نسخ عربي (واضح ومتوازن)</option>
-                                <option value="'Aref Ruqaa', serif">عارف رقعة (خط عربي أنيق)</option>
-                                <option value="'Reem Kufi', sans-serif">ريم كوفي (هندسي عصري)</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label for="fontSizeSlider" class="text-xs font-bold text-espresso">
-                                    حجم خط النص
-                                </label>
-                                <span id="fontSizeReadout" class="text-xs font-bold text-golddark bg-sand/75 px-2.5 py-0.5 rounded-lg">
-                                    46px
-                                </span>
-                            </div>
-                            <input
-                                id="fontSizeSlider"
-                                type="range"
-                                min="30"
-                                max="66"
-                                value="46"
-                                class="w-full cursor-pointer"
-                            >
-                        </div>
-
-                        <!-- التاريخ الميلادي فقط -->
-                        <div class="p-3.5 rounded-xl bg-ivory border border-sand space-y-2.5">
-                            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                                <input id="showGregorianDate" type="checkbox" checked class="w-4 h-4 rounded accent-[#b89242]">
-                                <span class="text-xs font-bold text-espresso">إظهار التاريخ الميلادي أعلى البطاقة</span>
-                            </label>
-
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-1">
-                                    <label for="gregorianDateInput" class="text-[11px] font-semibold text-espresso/75">
-                                        نص التاريخ الميلادي
-                                    </label>
-                                    <button
-                                        id="todayDateBtn"
-                                        type="button"
-                                        class="text-[11px] font-bold text-golddark hover:underline cursor-pointer"
-                                    >
-                                        تاريخ اليوم
-                                    </button>
-                                </div>
-                                <input
-                                    id="gregorianDateInput"
-                                    type="text"
-                                    class="w-full px-3 py-2 rounded-xl border border-sand bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-xs text-espresso"
-                                >
-                            </div>
-                        </div>
-
-                        <!-- الاسم / التوقيع -->
-                        <div class="p-3.5 rounded-xl bg-ivory border border-sand space-y-2.5">
-                            <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                                <input id="showSignatureToggle" type="checkbox" checked class="w-4 h-4 rounded accent-[#b89242]">
-                                <span class="text-xs font-bold text-espresso">إظهار الاسم / التوقيع أسفل البطاقة</span>
-                            </label>
-
-                            <div>
-                                <label for="signatureTextInput" class="block text-[11px] font-semibold text-espresso/75 mb-1">
-                                    الاسم أو التوقيع
-                                </label>
-                                <input
-                                    id="signatureTextInput"
-                                    type="text"
-                                    value="جلال العربي"
-                                    placeholder="اكتب اسمك أو توقيعك..."
-                                    class="w-full px-3 py-2 rounded-xl border border-sand bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-xs text-espresso"
-                                >
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. تبويب الخلفية -->
-                    <div id="panel-background" role="tabpanel" class="tab-content space-y-4">
-                        <div class="p-5 rounded-xl border-2 border-dashed border-gold/45 bg-ivory/70 text-center space-y-3">
-                            <p class="text-xs text-espresso/80 leading-relaxed">
-                                ارفع صورة خلفية من جهازك لتظهر داخل الإطار الكلاسيكي مع طبقة تعتيم قابلة للتحكم.
-                            </p>
-                            <div class="flex flex-wrap items-center justify-center gap-2.5">
-                                <label
-                                    for="bgFileInput"
-                                    class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-espresso hover:bg-ink text-ivory text-xs font-bold transition cursor-pointer"
-                                >
-                                    <span>اختيار صورة خلفية</span>
-                                </label>
-                                <input id="bgFileInput" type="file" accept="image/*" class="hidden">
-
-                                <button
-                                    id="clearBgImageBtn"
-                                    type="button"
-                                    class="hidden inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition cursor-pointer"
-                                >
-                                    <span>إزالة الصورة</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label for="overlayOpacitySlider" class="text-xs font-bold text-espresso">
-                                    درجة التعتيم (Overlay)
-                                </label>
-                                <span id="overlayOpacityReadout" class="text-xs font-bold text-golddark bg-sand/75 px-2.5 py-0.5 rounded-lg">
-                                    45%
-                                </span>
-                            </div>
-                            <input
-                                id="overlayOpacitySlider"
-                                type="range"
-                                min="0"
-                                max="85"
-                                value="45"
-                                class="w-full cursor-pointer"
-                            >
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-        </div>
-    </main>
-
-    <!-- نافذة إعدادات مفتاح Gemini API -->
-    <div
-        id="aiSettingsModal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="aiModalTitle"
-    >
-        <div class="w-full max-w-md bg-white rounded-2xl border border-sand shadow-2xl p-6 space-y-4">
-            <div class="flex items-center justify-between border-b border-sand pb-3">
-                <h2 id="aiModalTitle" class="text-base font-extrabold text-espresso">
-                    إعدادات مفتاح Gemini API
-                </h2>
-                <button
-                    id="closeAiModalBtn"
-                    type="button"
-                    aria-label="إغلاق النافذة"
-                    class="w-8 h-8 rounded-lg bg-ivory hover:bg-sand text-espresso font-bold flex items-center justify-center transition cursor-pointer"
-                >
-                    &times;
-                </button>
-            </div>
-
-            <p class="text-xs text-espresso/75 leading-relaxed">
-                أدخل مفتاح <strong>Gemini API</strong> لتوليد أدعية وخواطر صباحية متجددة عبر الإنترنت. يُحفظ المفتاح محلياً في متصفحك (<code>localStorage</code>).
-            </p>
-
-            <div>
-                <label for="geminiApiKeyInput" class="block text-xs font-bold text-espresso mb-1.5">
-                    مفتاح API
-                </label>
-                <input
-                    id="geminiApiKeyInput"
-                    type="password"
-                    dir="ltr"
-                    placeholder="AIza..."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-ivory/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/50 text-sm font-mono text-espresso"
-                >
-            </div>
-
-            <div class="flex items-center gap-2.5 pt-1">
-                <button
-                    id="saveApiKeyBtn"
-                    type="button"
-                    class="flex-1 bg-espresso hover:bg-ink text-ivory py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer"
-                >
-                    حفظ المفتاح
-                </button>
-                <button
-                    id="removeApiKeyBtn"
-                    type="button"
-                    class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer"
-                >
-                    حذف
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- رسالة إشعار سفلية غير حاجزة -->
-    <div
-        id="statusToast"
-        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] bg-espresso text-ivory px-5 py-3 rounded-full shadow-xl border border-gold/40 text-xs sm:text-sm font-semibold text-center"
-    >
-        <span id="statusToastText"></span>
-    </div>
-
-    <script>
-        (function () {
-            'use strict';
-
-            // ---------------------------------------------------------
-            // 1. المكتبة المدمجة (18 دعاءً وكلمة صباحية متنوعة)
-            // ---------------------------------------------------------
-            const MORNING_LIBRARY = [
-                "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور، اللهم إنا نسألك خير هذا اليوم فتحه ونصره ونوره وبركته وهداه.",
-                "صباحٌ يشرق بالأمل والطمأنينة، اللهم ارزقنا في هذا اليوم راحة البال، وصفاء القلوب، وبركة الرزق، وتوفيقاً يرافق خطانا.",
-                "مع نسمات هذا الصباح الجميل، أسأل الله أن يكتب لكم الخير حيث كان، وأن يملأ أيامكم سعادةً لا تنقطع ورضاً يدوم.",
-                "اللهم اجعل هذا الصباح فرجاً لكل مهموم، وشفاءً لكل مريض، ورزقاً لكل محتاج، وتحقيقاً لكل أمنيةٍ طال انتظارها.",
-                "الصباح رسالة أملٍ متجددة؛ فابتسم وتفاءل، فما عند الله خيرٌ وأبقى، وكل أمرٍ كتبه الله لنا فيه خيرٌ عظيم.",
-                "اللهم إنا نسألك في هذا الصباح قلباً خاشعاً، ولساناً ذاكراً، وعلماً نافعاً، وعملاً صالحاً متقبلاً، وعيشاً طيباً.",
-                "صباح المحبة والمودة لأرواحٍ طيبة تزيد الحياة جمالاً؛ حفظكم الله بحفظه وأدام عليكم نعمته وستره وعافيته.",
-                "لا تبدأ صباحك بحمل هموم الأمس، بل ابدأه بثقةٍ بالله ويقينٍ بأن اليوم يحمل لك من اللطف واليسر ما يسرّ خاطرك.",
-                "اللهم بارك لنا في أوقاتنا وأعمارنا وأهلنا وأحبتنا، وأبعد عنا كل سوء، وقرّب إلينا كل خيرٍ في الدنيا والآخرة.",
-                "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور؛ اللهم اجعلنا من الشاكرين لنعمك، الراضين بقضائك، الساعين في مرضاتك.",
-                "صباحكم هادئ كهدوء القلوب المطمئنة بذكر الله، مشرق كأرواحكم النقية التي لا تحمل إلا الخير للجميع.",
-                "أجمل ما في الصباح أنه يمنحنا صفحةً بيضاء جديدة؛ فلنملأها بالذكر الطيب، والابتسامة الصادقة، والعمل الصالح.",
-                "اللهم أصلح لنا شأننا كله، ولا تكلنا إلى أنفسنا طرفة عين، واكتب لنا في هذا الصباح نصيباً من كل خيرٍ تنزله.",
-                "من توكل على الله في صباحه، كفاه الله ما أهمه في يومه، وفتح له أبواب التيسير من حيث لا يحتسب.",
-                "صباح الورد والياسمين؛ جعل الله يومكم عامراً بالخير، مليئاً بالتوفيق، محفوظاً بعين الله التي لا تنام.",
-                "اللهم ارزقنا لطف القدر، وصحة الجسد، وطيب الأثر، واجعل لنا في هذا الصباح دعوةً مستجابة لا تُرد.",
-                "الكلمة الطيبة في الصباح صدقة، والابتسامة في وجه من نحب حياة؛ فطوبى لمن كان صباحه بلسماً لقلوب الآخرين.",
-                "يا حي يا قيوم برحمتك نستغيث، أصلح لنا صباحنا ومساءنا، واغفر لنا ذنوبنا، واجعل القادم من أيامنا أجمل مما مضى."
-            ];
-
-            // ---------------------------------------------------------
-            // 2. القوالب الكلاسيكية الخمسة
-            // ---------------------------------------------------------
-            const CLASSIC_THEMES = [
-                {
-                    id: 'ivory-gold',
-                    name: 'عاجي وذهبي',
-                    gradStart: '#fcfaf5',
-                    gradEnd: '#eee4d0',
-                    frameColor: '#b89242',
-                    headingColor: '#8a6620',
-                    bodyColor: '#3b2f2f',
-                    metaColor: '#6d5b47'
-                },
-                {
-                    id: 'olive-ivory',
-                    name: 'زيتوني وعاجي',
-                    gradStart: '#495340',
-                    gradEnd: '#31392b',
-                    frameColor: '#d8c596',
-                    headingColor: '#ead9ae',
-                    bodyColor: '#f8f5ed',
-                    metaColor: '#d7d1c1'
-                },
-                {
-                    id: 'night-blue-gold',
-                    name: 'أزرق ليلي وذهبي',
-                    gradStart: '#1f2e45',
-                    gradEnd: '#111a28',
-                    frameColor: '#d4af37',
-                    headingColor: '#ebd075',
-                    bodyColor: '#f7f4eb',
-                    metaColor: '#cbd5e1'
-                },
-                {
-                    id: 'sand-coffee',
-                    name: 'رملي وبني قهوة',
-                    gradStart: '#ead9c3',
-                    gradEnd: '#d5be9e',
-                    frameColor: '#5c4033',
-                    headingColor: '#57392b',
-                    bodyColor: '#2d1e17',
-                    metaColor: '#5c473c'
-                },
-                {
-                    id: 'emerald-gold',
-                    name: 'أخضر زمردي وذهبي',
-                    gradStart: '#164236',
-                    gradEnd: '#0c2921',
-                    frameColor: '#d4b05c',
-                    headingColor: '#ebd082',
-                    bodyColor: '#f6f3ea',
-                    metaColor: '#c9dfd7'
-                }
-            ];
-
-            const STORAGE_KEY_API = 'morning_card_gemini_api_key_v1';
-
-            // ---------------------------------------------------------
-            // 3. حالة التطبيق ومراجع العناصر
-            // ---------------------------------------------------------
-            let activeTheme = CLASSIC_THEMES[0];
-            let customBgImage = null;
-            let toastTimeout = null;
-
-            const canvas = document.getElementById('cardCanvas');
-            const ctx = canvas.getContext('2d');
-
-            const cardHeadingInput = document.getElementById('cardHeadingInput');
-            const cardMessageInput = document.getElementById('cardMessageInput');
-            const categorySelect = document.getElementById('categorySelect');
-            const generateAiBtn = document.getElementById('generateAiBtn');
-            const aiBtnSpinner = document.getElementById('aiBtnSpinner');
-            const generateAiLabel = document.getElementById('generateAiLabel');
-            const aiModeBadge = document.getElementById('aiModeBadge');
-            const randomPhraseBtn = document.getElementById('randomPhraseBtn');
-
-            const themesContainer = document.getElementById('themesContainer');
-            const fontFamilySelect = document.getElementById('fontFamilySelect');
-            const fontSizeSlider = document.getElementById('fontSizeSlider');
-            const fontSizeReadout = document.getElementById('fontSizeReadout');
-
-            const showGregorianDate = document.getElementById('showGregorianDate');
-            const gregorianDateInput = document.getElementById('gregorianDateInput');
-            const todayDateBtn = document.getElementById('todayDateBtn');
-
-            const showSignatureToggle = document.getElementById('showSignatureToggle');
-            const signatureTextInput = document.getElementById('signatureTextInput');
-
-            const bgFileInput = document.getElementById('bgFileInput');
-            const clearBgImageBtn = document.getElementById('clearBgImageBtn');
-            const overlayOpacitySlider = document.getElementById('overlayOpacitySlider');
-            const overlayOpacityReadout = document.getElementById('overlayOpacityReadout');
-
-            const downloadCardBtn = document.getElementById('downloadCardBtn');
-            const shareCardBtn = document.getElementById('shareCardBtn');
-
-            const openAiModalBtn = document.getElementById('openAiModalBtn');
-            const closeAiModalBtn = document.getElementById('closeAiModalBtn');
-            const aiSettingsModal = document.getElementById('aiSettingsModal');
-            const aiKeyIndicator = document.getElementById('aiKeyIndicator');
-            const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
-            const saveApiKeyBtn = document.getElementById('saveApiKeyBtn');
-            const removeApiKeyBtn = document.getElementById('removeApiKeyBtn');
-
-            const statusToast = document.getElementById('statusToast');
-            const statusToastText = document.getElementById('statusToastText');
-
-            // ---------------------------------------------------------
-            // 4. دوال مساعدة (التاريخ الميلادي، التنبيهات، تقسيم النص)
-            // ---------------------------------------------------------
-            function notify(message) {
-                statusToastText.textContent = message;
-                statusToast.classList.remove('hidden');
-                if (toastTimeout) clearTimeout(toastTimeout);
-                toastTimeout = setTimeout(() => {
-                    statusToast.classList.add('hidden');
-                }, 3200);
-            }
-
-            function formatGregorianToday() {
-                const now = new Date();
-                try {
-                    return new Intl.DateTimeFormat('ar-DZ', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                    }).format(now);
-                } catch (err) {
-                    return now.toLocaleDateString('ar');
-                }
-            }
-
-            function splitTextIntoLines(context, text, maxWidth) {
-                const blocks = String(text || '').split('\n');
-                const lines = [];
-
-                for (let b = 0; b < blocks.length; b++) {
-                    const words = blocks[b].trim().split(/\s+/).filter(Boolean);
-                    if (words.length === 0) {
-                        lines.push('');
-                        continue;
-                    }
-                    let line = words[0];
-                    for (let w = 1; w < words.length; w++) {
-                        const candidate = line + ' ' + words[w];
-                        if (context.measureText(candidate).width <= maxWidth) {
-                            line = candidate;
-                        } else {
-                            lines.push(line);
-                            line = words[w];
-                        }
-                    }
-                    lines.push(line);
-                }
-
-                return lines;
-            }
-
-            // ---------------------------------------------------------
-            // 5. رسم البطاقة الأفقية (1280x720) على الـ Canvas
-            // ---------------------------------------------------------
-            function paintCornerFlourish(x, y, angleDeg, color) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate((angleDeg * Math.PI) / 180);
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2.5;
-
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(44, 0);
-                ctx.moveTo(0, 0);
-                ctx.lineTo(0, 44);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(16, 16, 5.5, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(10, 32);
-                ctx.quadraticCurveTo(22, 22, 32, 10);
-                ctx.stroke();
-
-                ctx.restore();
-            }
-
-            function renderCard() {
-                const W = canvas.width;  // 1280
-                const H = canvas.height; // 720
-
-                // خلفية التدرج الكلاسيكي
-                const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-                bgGrad.addColorStop(0, activeTheme.gradStart);
-                bgGrad.addColorStop(1, activeTheme.gradEnd);
-                ctx.fillStyle = bgGrad;
-                ctx.fillRect(0, 0, W, H);
-
-                // صورة الخلفية المرفوعة إن وجدت
-                if (customBgImage) {
-                    const imgRatio = customBgImage.width / customBgImage.height;
-                    const canvasRatio = W / H;
-                    let drawW, drawH, dx, dy;
-
-                    if (imgRatio > canvasRatio) {
-                        drawH = H;
-                        drawW = H * imgRatio;
-                        dx = (W - drawW) / 2;
-                        dy = 0;
-                    } else {
-                        drawW = W;
-                        drawH = W / imgRatio;
-                        dx = 0;
-                        dy = (H - drawH) / 2;
-                    }
-
-                    ctx.drawImage(customBgImage, dx, dy, drawW, drawH);
-
-                    const overlayAlpha = Number(overlayOpacitySlider.value) / 100;
-                    ctx.fillStyle = `rgba(16, 13, 11, ${overlayAlpha})`;
-                    ctx.fillRect(0, 0, W, H);
-                }
-
-                const borderCol = customBgImage ? '#e6c97a' : activeTheme.frameColor;
-                const headingCol = customBgImage ? '#f2d98d' : activeTheme.headingColor;
-                const bodyCol = customBgImage ? '#fbf9f4' : activeTheme.bodyColor;
-                const metaCol = customBgImage ? '#e7e0d2' : activeTheme.metaColor;
-
-                // إطار مزدوج وزخارف الزوايا الأربع
-                ctx.strokeStyle = borderCol;
-                ctx.lineWidth = 4;
-                ctx.strokeRect(36, 36, W - 72, H - 72);
-
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(50, 50, W - 100, H - 100);
-
-                paintCornerFlourish(62, 62, 0, borderCol);
-                paintCornerFlourish(W - 62, 62, 90, borderCol);
-                paintCornerFlourish(W - 62, H - 62, 180, borderCol);
-                paintCornerFlourish(62, H - 62, 270, borderCol);
-
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.direction = 'rtl';
-
-                const chosenFont = fontFamilySelect.value;
-
-                // التاريخ الميلادي أعلى البطاقة
-                if (showGregorianDate.checked) {
-                    const dateStr = gregorianDateInput.value.trim() || formatGregorianToday();
-                    ctx.font = `600 22px 'Cairo', sans-serif`;
-                    ctx.fillStyle = metaCol;
-                    ctx.fillText(dateStr, W / 2, 106);
-                }
-
-                // العنوان الصباحي والفاصل الزخرفي
-                const headingStr = cardHeadingInput.value.trim();
-                if (headingStr) {
-                    ctx.font = `700 44px ${chosenFont}`;
-                    ctx.fillStyle = headingCol;
-                    ctx.fillText(headingStr, W / 2, 184);
-
-                    ctx.strokeStyle = borderCol;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(W / 2 - 115, 225);
-                    ctx.lineTo(W / 2 - 16, 225);
-                    ctx.moveTo(W / 2 + 16, 225);
-                    ctx.lineTo(W / 2 + 115, 225);
-                    ctx.stroke();
-
-                    ctx.fillStyle = borderCol;
-                    ctx.beginPath();
-                    ctx.arc(W / 2, 225, 4.5, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                // النص الأساسي (الدعاء أو الخاطرة)
-                const bodySize = Number(fontSizeSlider.value) || 46;
-                ctx.font = `700 ${bodySize}px ${chosenFont}`;
-                ctx.fillStyle = bodyCol;
-
-                const lines = splitTextIntoLines(ctx, cardMessageInput.value, W - 240);
-                const lineStep = bodySize * 1.65;
-                const totalHeight = lines.length * lineStep;
-                const centerAxisY = headingStr ? 405 : 365;
-                let cursorY = centerAxisY - totalHeight / 2 + lineStep / 2;
-
-                for (let i = 0; i < lines.length; i++) {
-                    ctx.fillText(lines[i], W / 2, cursorY);
-                    cursorY += lineStep;
-                }
-
-                // الاسم / التوقيع أسفل البطاقة
-                if (showSignatureToggle.checked) {
-                    const sigStr = signatureTextInput.value.trim();
-                    if (sigStr) {
-                        ctx.font = `600 24px 'Cairo', sans-serif`;
-                        ctx.fillStyle = metaCol;
-                        ctx.fillText(sigStr, W / 2, H - 102);
-                    }
-                }
-            }
-
-            // ---------------------------------------------------------
-            // 6. إدارة التبويبات والقوالب
-            // ---------------------------------------------------------
-            function setupTabs() {
-                const triggers = document.querySelectorAll('.tab-trigger');
-                const panels = document.querySelectorAll('.tab-content');
-
-                triggers.forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const targetId = btn.getAttribute('data-target');
-
-                        triggers.forEach((t) => {
-                            const selected = t === btn;
-                            t.setAttribute('aria-selected', selected ? 'true' : 'false');
-                            if (selected) {
-                                t.classList.remove('text-espresso/80', 'hover:bg-sand/70');
-                            } else {
-                                t.classList.add('text-espresso/80', 'hover:bg-sand/70');
-                            }
-                        });
-
-                        panels.forEach((panel) => {
-                            if (panel.id === targetId) {
-                                panel.classList.add('is-active');
-                            } else {
-                                panel.classList.remove('is-active');
-                            }
-                        });
-                    });
-                });
-            }
-
-            function renderThemeCards() {
-                themesContainer.innerHTML = '';
-                CLASSIC_THEMES.forEach((theme) => {
-                    const isSelected = theme.id === activeTheme.id;
-                    const cardBtn = document.createElement('button');
-                    cardBtn.type = 'button';
-                    cardBtn.className = `p-3 rounded-xl border text-right transition flex items-center gap-3 cursor-pointer ${
-                        isSelected
-                            ? 'border-gold bg-ivory ring-2 ring-gold/40'
-                            : 'border-sand bg-white hover:bg-ivory'
-                    }`;
-                    cardBtn.innerHTML = `
-                        <span
-                            class="w-11 h-11 rounded-lg shrink-0 border shadow-inner"
-                            style="background: linear-gradient(135deg, ${theme.gradStart}, ${theme.gradEnd}); border-color: ${theme.frameColor};"
-                        ></span>
-                        <span class="text-xs font-bold text-espresso leading-snug">${theme.name}</span>
-                    `;
-                    cardBtn.addEventListener('click', () => {
-                        activeTheme = theme;
-                        renderThemeCards();
-                        renderCard();
-                    });
-                    themesContainer.appendChild(cardBtn);
-                });
-            }
-
-            // ---------------------------------------------------------
-            // 7. توليد النصوص (المكتبة المدمجة + Gemini API مع تراجع أسي)
-            // ---------------------------------------------------------
-            function selectRandomLibraryQuote() {
-                const current = cardMessageInput.value.trim();
-                let nextQuote = MORNING_LIBRARY[Math.floor(Math.random() * MORNING_LIBRARY.length)];
-                if (MORNING_LIBRARY.length > 1 && nextQuote === current) {
-                    const idx = MORNING_LIBRARY.indexOf(nextQuote);
-                    nextQuote = MORNING_LIBRARY[(idx + 1) % MORNING_LIBRARY.length];
-                }
-                cardMessageInput.value = nextQuote;
-                renderCard();
-            }
-
-            function refreshApiIndicator() {
-                const savedKey = (localStorage.getItem(STORAGE_KEY_API) || '').trim();
-                if (savedKey) {
-                    aiModeBadge.textContent = 'Gemini متصل';
-                    aiModeBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                    aiKeyIndicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                } else {
-                    aiModeBadge.textContent = 'مكتبة مدمجة';
-                    aiModeBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sand text-espresso/85';
-                    aiKeyIndicator.className = 'w-2.5 h-2.5 rounded-full bg-stone-400';
-                }
-            }
-
-            async function callGeminiWithBackoff(apiKey, promptText) {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
-                const payload = {
-                    contents: [{ parts: [{ text: promptText }] }],
-                    systemInstruction: {
-                        parts: [{
-                            text: "أنت كاتب عربي بليغ متخصص في الأدعية والخواطر الصباحية الهادئة. أعد النص الصباحي المطلوب فقط دون مقدمات أو شروحات أو علامات تنصيص."
-                        }]
-                    }
-                };
-
-                const delaysMs = [1000, 2000, 4000];
-                let lastError = null;
-
-                for (let attempt = 0; attempt <= delaysMs.length; attempt++) {
-                    try {
-                        const res = await fetch(endpoint, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (!res.ok) {
-                            throw new Error(`HTTP ${res.status}`);
-                        }
-
-                        const data = await res.json();
-                        const generatedText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (!generatedText || !generatedText.trim()) {
-                            throw new Error('Empty response');
-                        }
-                        return generatedText.trim();
-                    } catch (err) {
-                        lastError = err;
-                        if (attempt < delaysMs.length) {
-                            await new Promise((resolve) => setTimeout(resolve, delaysMs[attempt]));
-                        }
-                    }
-                }
-
-                throw lastError;
-            }
-
-            async function handleAiGeneration() {
-                const savedKey = (localStorage.getItem(STORAGE_KEY_API) || '').trim();
-                if (!savedKey) {
-                    selectRandomLibraryQuote();
-                    notify('تم اختيار نص من المكتبة (أضف مفتاح API من "إعدادات AI" للتوليد الذكي)');
-                    return;
-                }
-
-                const mood = categorySelect.value;
-                const prompt = `اكتب نصاً صباحياً عربياً فصيحاً وقصيراً ومؤثراً من نوع "${mood}" لبطاقة صباحية، بطول يتراوح بين 15 و30 كلمة.`;
-
-                generateAiBtn.disabled = true;
-                aiBtnSpinner.classList.remove('hidden');
-                generateAiLabel.textContent = 'جارٍ التوليد...';
-
-                try {
-                    const aiText = await callGeminiWithBackoff(savedKey, prompt);
-                    cardMessageInput.value = aiText.replace(/^["'«»\s]+|["'«»\s]+$/g, '').trim();
-                    renderCard();
-                    notify('تم توليد نص صباحي جديد بنجاح');
-                } catch (err) {
-                    selectRandomLibraryQuote();
-                    notify('تعذر التوليد عبر الإنترنت، تم اختيار عبارة من المكتبة');
-                } finally {
-                    generateAiBtn.disabled = false;
-                    aiBtnSpinner.classList.add('hidden');
-                    generateAiLabel.textContent = 'توليد بالذكاء الاصطناعي';
-                }
-            }
-
-            // ---------------------------------------------------------
-            // 8. التحميل والمشاركة والنافذة المنبثقة
-            // ---------------------------------------------------------
-            function downloadPngCard() {
-                try {
-                    const stamp = new Date().toISOString().slice(0, 10);
-                    const link = document.createElement('a');
-                    link.download = `morning-card-${stamp}.png`;
-                    link.href = canvas.toDataURL('image/png', 1.0);
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    notify('تم تحميل البطاقة بصيغة PNG');
-                } catch (err) {
-                    notify('تعذر تحميل الصورة، حاول مرة أخرى');
-                }
-            }
-
-            async function sharePngCard() {
-                try {
-                    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 1.0));
-                    if (!blob) {
-                        downloadPngCard();
-                        return;
-                    }
-
-                    const stamp = new Date().toISOString().slice(0, 10);
-                    const imageFile = new File([blob], `morning-card-${stamp}.png`, { type: 'image/png' });
-                    const shareSummary = `${cardHeadingInput.value.trim()}\n${cardMessageInput.value.trim()}`.trim();
-
-                    if (navigator.canShare && navigator.canShare({ files: [imageFile] })) {
-                        await navigator.share({
-                            title: 'بطاقة صباحية',
-                            text: shareSummary,
-                            files: [imageFile]
-                        });
-                    } else {
-                        downloadPngCard();
-                        notify('تم تحميل الصورة؛ يمكنك إرفاقها مباشرة في واتساب أو مسنجر');
-                    }
-                } catch (err) {
-                    if (err && err.name !== 'AbortError') {
-                        downloadPngCard();
-                        notify('تم تحميل الصورة؛ يمكنك إرسالها عبر واتساب أو مسنجر');
-                    }
-                }
-            }
-
-            function openSettingsDialog() {
-                geminiApiKeyInput.value = localStorage.getItem(STORAGE_KEY_API) || '';
-                aiSettingsModal.classList.remove('hidden');
-                aiSettingsModal.classList.add('flex');
-            }
-
-            function closeSettingsDialog() {
-                aiSettingsModal.classList.add('hidden');
-                aiSettingsModal.classList.remove('flex');
-            }
-
-            function bindEvents() {
-                cardHeadingInput.addEventListener('input', renderCard);
-                cardMessageInput.addEventListener('input', renderCard);
-                fontFamilySelect.addEventListener('change', renderCard);
-
-                fontSizeSlider.addEventListener('input', () => {
-                    fontSizeReadout.textContent = `${fontSizeSlider.value}px`;
-                    renderCard();
-                });
-
-                showGregorianDate.addEventListener('change', renderCard);
-                gregorianDateInput.addEventListener('input', renderCard);
-                todayDateBtn.addEventListener('click', () => {
-                    gregorianDateInput.value = formatGregorianToday();
-                    renderCard();
-                    notify('تم تحديث التاريخ إلى تاريخ اليوم');
-                });
-
-                showSignatureToggle.addEventListener('change', renderCard);
-                signatureTextInput.addEventListener('input', renderCard);
-
-                bgFileInput.addEventListener('change', (evt) => {
-                    const file = evt.target.files && evt.target.files[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = (loadEvt) => {
-                        const img = new Image();
-                        img.onload = () => {
-                            customBgImage = img;
-                            clearBgImageBtn.classList.remove('hidden');
-                            renderCard();
-                            notify('تم تطبيق صورة الخلفية');
-                        };
-                        img.src = loadEvt.target.result;
-                    };
-                    reader.readAsDataURL(file);
-                });
-
-                clearBgImageBtn.addEventListener('click', () => {
-                    customBgImage = null;
-                    bgFileInput.value = '';
-                    clearBgImageBtn.classList.add('hidden');
-                    renderCard();
-                    notify('تمت إزالة صورة الخلفية');
-                });
-
-                overlayOpacitySlider.addEventListener('input', () => {
-                    overlayOpacityReadout.textContent = `${overlayOpacitySlider.value}%`;
-                    renderCard();
-                });
-
-                randomPhraseBtn.addEventListener('click', () => {
-                    selectRandomLibraryQuote();
-                    notify('تم اختيار عبارة جديدة من المكتبة');
-                });
-
-                generateAiBtn.addEventListener('click', handleAiGeneration);
-                downloadCardBtn.addEventListener('click', downloadPngCard);
-                shareCardBtn.addEventListener('click', sharePngCard);
-
-                openAiModalBtn.addEventListener('click', openSettingsDialog);
-                closeAiModalBtn.addEventListener('click', closeSettingsDialog);
-                aiSettingsModal.addEventListener('click', (evt) => {
-                    if (evt.target === aiSettingsModal) closeSettingsDialog();
-                });
-
-                saveApiKeyBtn.addEventListener('click', () => {
-                    const keyVal = geminiApiKeyInput.value.trim();
-                    if (!keyVal) {
-                        notify('الرجاء إدخال مفتاح API صحيح');
-                        return;
-                    }
-                    localStorage.setItem(STORAGE_KEY_API, keyVal);
-                    refreshApiIndicator();
-                    closeSettingsDialog();
-                    notify('تم حفظ مفتاح Gemini API محلياً');
-                });
-
-                removeApiKeyBtn.addEventListener('click', () => {
-                    localStorage.removeItem(STORAGE_KEY_API);
-                    geminiApiKeyInput.value = '';
-                    refreshApiIndicator();
-                    notify('تم حذف مفتاح API من المتصفح');
-                });
-            }
-
-            // ---------------------------------------------------------
-            // 9. التشغيل الأولي
-            // ---------------------------------------------------------
-            window.addEventListener('DOMContentLoaded', () => {
-                cardMessageInput.value = MORNING_LIBRARY[0];
-                gregorianDateInput.value = formatGregorianToday();
-                setupTabs();
-                renderThemeCards();
-                refreshApiIndicator();
-                bindEvents();
-                renderCard();
-
-                if (document.fonts && document.fonts.ready) {
-                    document.fonts.ready.then(renderCard);
-                }
-            });
-        })();
-    </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
-</body>
-</html>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مصمم البطاقات الصباحية الكلاسيكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --surface-soft: #faf8f4;
+      --ink: #241f18;
+      --muted: #6e6558;
+      --accent: #8c6d3f;
+      --accent-dark: #6b512b;
+      --border: #e3ddd2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #9c7a44, #634923);
+      color: #fff8ea;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.18s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: #2b3a32;
+      border-color: #2b3a32;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: #1e2923;
+    }
+
+    .workspace {
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 16px 36px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width:
